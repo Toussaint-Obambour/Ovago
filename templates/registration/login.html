@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Connexion - Ovago{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white text-center">
+                <h3>Connexion</h3>
+          </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Email</label>
+                        <input type="email" class="form-control" name="username" id="id_username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Mot de passe</label>
+                        <input type="password" class="form-control" name="password" id="id_password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Se connecter</button>
+                    </div>
+                </form>
+                
+                <hr>
+                <p class="text-center">
+                    Pas encore de compte? <a href="{% url 'signup' %}">Inscrivez-vous ici</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

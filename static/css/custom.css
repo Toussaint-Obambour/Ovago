@@ -1,0 +1,83 @@
+/* Couleurs personnalisées pour Ovago */
+:root {
+  --ovago-primary: #3b82f6;
+  --ovago-secondary: #64748b;
+  --ovago-light: #f1f5f9;
+  --ovago-dark: #1e293b;
+}
+
+body {
+  background-color: var(--ovago-light);
+}
+
+.navbar {
+  box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+
+.card {
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  margin-bottom: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.btn-primary {
+  background-color: var(--ovago-primary);
+  border-color: var(--ovago-primary);
+}
+
+.btn-primary:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
+.avatar {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.comment-avatar {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.post-image {
+  max-height: 500px;
+  object-fit: cover;
+  border-radius: 0.375rem;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user-info img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.post-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.like-btn.active {
+  color: #ef4444;
+}
+
+.sidebar-card {
+  position: sticky;
+  top: 1rem;
+}
+
+.feed-container {
+  max-width: 600px;
+  margin: 0 auto;
+}

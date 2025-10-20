@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes amis - Ovago{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Mes amis ({{ friends|length }})</h4>
+            </div>
+            <div class="card-body">
+                {% if friends %}
+                <div class="row">
+                    {% for friend in friends %}
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex align-items-center p-2 border rounded">
+                            <img src="/media/{{ friend.profile.avatar|default:'avatars/default.png' }}" 
+                                 alt="Avatar" class="avatar me-2">
+                            <div>
+                                <strong>{{ friend.get_full_name|default:friend.username }}</strong>
+                                <br>
+                                <small class="text-muted">@{{ friend.username }}</small>
+                            </div>
+                            <div class="ms-auto">
+                                <a href="#" class="btn btn-sm btn-outline-primary">Message</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-muted">Vous n'avez pas encore d'amis.</p>
+                <div class="text-center mt-3">
+                    <a href="{% url 'home' %}" class="btn btn-primary">Trouver des amis</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

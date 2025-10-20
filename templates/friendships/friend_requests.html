@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Demandes d'amis - Ovago{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Demandes d'amis</h4>
+            </div>
+            <div class="card-body">
+                {% if requests %}
+                {% for request in requests %}
+                <div class="d-flex justify-content-between align-items-center mb-3 p-3 border rounded">
+                    <div class="user-info">
+                        <img src="/media/{{ request.from_user.profile.avatar|default:'avatars/default.png' }}" 
+                             alt="Avatar" class="avatar me-2">
+                        <div>
+                            <strong>{{ request.from_user.get_full_name|default:request.from_user.username }}</strong>
+                            <br>
+                            <small class="text-muted">Demande envoyée {{ request.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                    <div>
+                        <form method="post" action="{% url 'accept-friend-request' request.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm">Accepter</button>
+                        </form>
+                        <form method="post" action="{% url 'reject-friend-request' request.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Refuser</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-center text-muted">Aucune demande d'ami pour le moment.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

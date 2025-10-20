@@ -1,0 +1,1 @@
+web: gunicorn ovago.wsgi:application

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.content|truncatewords:10 }} - Ovago{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between">
+                    <div class="user-info">
+                        <img src="/media/{{ post.author.profile.avatar|default:'avatars/default.png' }}" alt="Avatar" class="avatar">
+                        <div>
+                            <strong>{{ post.author.get_full_name|default:post.author.username }}</strong>
+                            <br>
+                            <small class="text-muted">{{ post.date_posted|date:"d F Y à H:i" }}</small>
+                        </div>
+                    </div>
+                    <div>
+                        {% if post.author == user %}
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#">Modifier</a></li>
+                                <li><a class="dropdown-item" href="#">Supprimer</a></li>
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="card-text">{{ post.content }}</p>
+                
+                {% if post.image %}
+                <img src="{{ post.image.url }}" alt="Image de post" class="img-fluid post-image mb-3">
+                {% endif %}
+                
+                <div class="post-actions">
+                    <button class="btn btn-sm like-btn {% if user in post.likes.all %}active{% endif %}" 
+                            data-post-id="{{ post.id }}">
+                        <i class="bi bi-heart"></i> 
+                        <span class="like-count">{{ post.total_likes }}</span> J'aime
+                    </button>
+                    <button class="btn btn-sm">
+                        <i class="bi bi-share"></i> Partager
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Commentaires -->
+        <div class="card">
+            <div class="card-header">
+                <h5>{{ post.comments.count }} Commentaires</h5>
+            </div>
+            <div class="card-body">
+                {% for comment in post.comments.all %}
+                <div class="d-flex mb-3">
+                    <img src="/media/{{ comment.author.profile.avatar|default:'avatars/default.png' }}" 
+                         alt="Avatar" class="comment-avatar me-2">
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+                            <small class="text-muted">{{ comment.date_posted|timesince }} ago</small>
+                        </div>
+                        <p class="mb-1">{{ comment.content }}</p>
+                        <div>
+                            <button class="btn btn-sm like-btn {% if user in comment.likes.all %}active{% endif %}" 
+                                    data-comment-id="{{ comment.id }}">
+                                <i class="bi bi-heart"></i> 
+                                <span class="like-count">{{ comment.likes.count }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'add-comment-to-post' post.pk %}" class="mt-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="commentContent" class="form-label">Ajouter un commentaire</label>
+                        <textarea class="form-control" id="commentContent" name="content" rows="3" 
+                                  placeholder="Écrire votre commentaire..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Commenter</button>
+                </form>
+                {% else %}
+                <div class="alert alert-info">
+                    <a href="{% url 'login' %}">Connectez-vous</a> pour commenter.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion des likes
+    document.querySelectorAll('.like-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.getAttribute('data-post-id');
+            const commentId = this.getAttribute('data-comment-id');
+            const likeCountElement = this.querySelector('.like-count');
+            
+            let url;
+            if (postId) {
+                url = `/posts/post/${postId}/like/`;
+            } else if (commentId) {
+                url = `/comments/comment/${commentId}/like/`;
+            }
+            
+            if (url) {
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        likeCountElement.textContent = data.count;
+                        if (data.liked) {
+                            this.classList.add('active');
+                        } else {
+                            this.classList.remove('active');
+                        }
+                    }
+                });
+            }
+        });
+    });
+    
+    // Fonction pour obtenir le cookie CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}
