@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: ovago
+    env: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn ovago.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DJANGO_SETTINGS_MODULE
+        value: ovago.settings
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: False
+      - key: WEB_CONCURRENCY
+        value: 2
+      - key: ALLOWED_HOSTS
+        sync: false
+    domains:
+      - host: ${RENDER_EXTERNAL_HOSTNAME}
+        serviceType: web
+
+databases:
+  - name: ovago-db
+    plan: free
+    databaseName: ovago
